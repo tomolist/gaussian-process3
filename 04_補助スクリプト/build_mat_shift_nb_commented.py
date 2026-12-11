@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """材料別の温度シフト GPR のノート（学習用・シフトファクター検討用）に、Python 初心者向けの解説を 1 行ずつ付けた「解説付き」のノートを生成する（未実行）。
 
-使い方: uv run python 04_補助スクリプト/build_mat_shift_nb_commented.py [学習|検討|MCMC] [--force]
-（学習・検討・MCMC を書かなければ、すべてを作る。既存ファイルがある場合は、--force を付けない限り上書きしない）
+使い方: uv run python 04_補助スクリプト/build_mat_shift_nb_commented.py [学習|検討|MCMC] [--force] [--out <フォルダ>]
+（学習・検討・MCMC を書かなければ、すべてを作る。既存ファイルがある場合は、--force を付けない限り上書きしない。
+ --out を付けると、元のノートのフォルダでなく、そのフォルダに作る〔試しの作成用〕）
 - MCMC（2026-11-17）：02_材料別_温度シフト機械学習コード/02_MCMC(適応型RWM)/ の 材料別_温度シフトGPR_MCMC_….ipynb（生成 build_mat_shift_mcmc_nb.py）。
   解説は mat_shift_mcmc_nb_解説/（新しいセル・変えたセルだけ）。ほかのセルは、学習用の解説を @sha1 で探して使う。
-  （学習・検討の 2 つの項目のフォルダは、2026-11-16 のユーザーのフォルダの整理の前の名前のまま。今の場所で作るときは、項目のフォルダを直す）
+- 学習（2026-12-11 のユーザー依頼で変更）：02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）/ の解説付きのノート。元のノートは、フォルダの中のノート〔ユーザーが手で直して実行したもの〕を読まず、
+  生成スクリプト build_mat_shift_nb.py の素の出力に、セル14・16 の図の設定の表（mat_fig_settings.py。ユーザーが手で直した値）を入れたものを使う（_tmp/build_mat_shift_nb_commented/ に一時のノートを作る）。
+  このため、学習する材料の設定 MATERIALS などは、生成スクリプトの既定（3 材料）のまま。ユーザーが勾配法版のセル14・16 の設定を直したら、その表と解説ファイルを直して、作り直す。
+  （検討の項目のフォルダは、2026-11-16 のユーザーのフォルダの整理の前の名前のまま。今の場所で作るときは、項目のフォルダを直す）
 
 - 元のノート（01_機械学習コードフォルダ/材料別_温度シフトファクター検討/ の下の、材料別_温度シフト機械学習コード/ の 材料別_温度シフトGPR_….ipynb〔学習用〕と
   材料別_温度シフトファクター検討用コード/ の 材料別_温度シフトファクターの検討_….ipynb〔シフトファクター検討用。2026-10-27 に学習用から分けた〕）を読み、
@@ -25,14 +29,18 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
+import time
 import tokenize
+
+from mat_fig_settings import apply_fig_settings     # セル14・16 の図の設定の表（ユーザーが勾配法版で手で直した値。2026-12-11）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 NB_DIR = os.path.join(REPO, "01_機械学習コードフォルダ", "材料別_温度シフトファクター検討")     # ユーザーがノートを移したフォルダ（2026-10-23）
-NOTEBOOKS = {     # 名前 → (NB_DIR の下のフォルダ〔2026-10-28 のユーザー依頼で分けた〕, 元のノート, 解説のフォルダ, 解説が見つからないときに @sha1 で探すフォルダ)
-    "学習": ("材料別_温度シフト機械学習コード", "材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb", "mat_shift_nb_解説", []),
+NOTEBOOKS = {     # 名前 → (NB_DIR の下のフォルダ〔2026-10-28 のユーザー依頼で分けた〕, 元のノート, 解説のフォルダ, 解説が見つからないときに @sha1 で探すフォルダ, [元のノートを生成スクリプトで作るか])
+    "学習": (os.path.join("02_材料別_温度シフト機械学習コード", "01_勾配法（L-BFGS-B）"), "材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb", "mat_shift_nb_解説", [], True),
     "検討": ("材料別_温度シフトファクター検討用コード", "材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb", "mat_shiftfactor_nb_解説", ["mat_shift_nb_解説"]),
     # MCMC 版（2026-11-17。生成 build_mat_shift_mcmc_nb.py）。勾配法版と同じ中身のセルは、学習用の解説を @sha1 で探して使う
     "MCMC": (os.path.join("02_材料別_温度シフト機械学習コード", "02_MCMC(適応型RWM)"), "材料別_温度シフトGPR_MCMC_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb",
@@ -47,7 +55,7 @@ INTRO = r'''# 解説付きの版について
 - **`# ▶` で始まる行が、すぐ下の行の解説**です（灰色のコメントで、実行には影響しません）。もとからあるコメント（`#` の後ろ）は、元のノートの説明です。
 - コードそのものは元のノートと同じです（生成するときに、構文が元のノートと同じことを確かめています）。**実行すると、元のノートと同じように、実行の始めにダイアログで選んだ学習結果フォルダに、同じ結果が保存されます（同じフォルダを選ぶと、上書きされます）。**
 - 解説を付けていない行：空行、コメントだけの行、閉じかっこ `)`・`]`・`}` だけの行、複数行にまたがる文字列（`"""…"""` など）の 2 行目以降。
-- このノートは、`04_補助スクリプト/build_mat_shift_nb_commented.py` で作っています。元のノートを作り直したときは、このスクリプトを実行し直してください（元のセルの中身が変わっていたら、エラーで知らせます。そのときは解説ファイル `04_補助スクリプト/{cdir}/` を直します）。
+- このノートは、`04_補助スクリプト/build_mat_shift_nb_commented.py` で作っています。元のノートを作り直したときは、このスクリプトを実行し直してください（元のセルの中身が変わっていたら、エラーで知らせます。そのときは解説ファイル `04_補助スクリプト/{cdir}/` を直します）。{extra}
 
 ## Python の読み方の基本（このノートによく出る書き方）
 
@@ -168,12 +176,37 @@ def by_sha1(dirs):
     return out
 
 
-def build(folder, name, cdir_name, fallback):
-    src_nb, out_nb = os.path.join(NB_DIR, folder, name), os.path.join(NB_DIR, folder, "解説付き_" + name)
+def generate_base():
+    """学習の元のノート：生成スクリプト build_mat_shift_nb.py の素の出力に、セル14・16 の図の設定の表（mat_fig_settings.py）を入れたもの。
+    一時のノートを _tmp/build_mat_shift_nb_commented/<日時>/ に作って読む（フォルダの中の、ユーザーが手で直したノートは読まない）"""
+    work = os.path.join(REPO, "_tmp", "build_mat_shift_nb_commented", time.strftime("%Y%m%d_%H%M%S") + f"_{os.getpid()}")     # 同時に動かしても重ならないように
+    os.makedirs(work, exist_ok=False)
+    base = os.path.join(work, "base.ipynb")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_mat_shift_nb.py"), base], capture_output=True)
+    if r.returncode != 0 or not os.path.exists(base):
+        sys.exit(f"元のノートを生成スクリプトで作れなかった：{r.stderr.decode('utf-8', 'replace')}")
+    nb = json.load(open(base, encoding="utf-8"))
+    apply_fig_settings(nb["cells"])
+    return nb
+
+
+def out_folder_arg():
+    """--out <フォルダ> が付いていれば、そのフォルダ（試しの作成用。元のノートのフォルダには書かない）"""
+    a = sys.argv[1:]
+    if "--out" in a:
+        d = a[a.index("--out") + 1]
+        os.makedirs(d, exist_ok=True)
+        return d
+    return None
+
+
+def build(folder, name, cdir_name, fallback, gen=False):
+    src_nb = os.path.join(NB_DIR, folder, name)
+    out_nb = os.path.join(out_folder_arg() or os.path.join(NB_DIR, folder), "解説付き_" + name)
     cdir = os.path.join(HERE, cdir_name)
     if os.path.exists(out_nb) and "--force" not in sys.argv[1:]:
         sys.exit(f"既にファイルがあるため上書きしません（上書きするときは --force）: {out_nb}")
-    nb = json.load(open(src_nb, encoding="utf-8"))
+    nb = generate_base() if gen else json.load(open(src_nb, encoding="utf-8"))
     other = by_sha1(fallback)
     errors, k, n_com = [], 0, 0
     for c in nb["cells"]:
@@ -202,7 +235,9 @@ def build(folder, name, cdir_name, fallback):
         n_com += len(need)
     if errors:
         sys.exit(f"エラー（{name}）：\n" + "\n".join(errors))
-    text = INTRO.replace("{name}", name).replace("{cdir}", cdir_name)     # （INTRO には { } を含む Python の例があるので、format は使わない）
+    extra = (" 元のノートは、フォルダの中のノートを読まず、生成スクリプトの素の出力に、セル14・16 の図の設定〔ユーザーが手で直した値。`04_補助スクリプト/mat_fig_settings.py` の表〕を入れて作っています"
+             "（学習する材料の設定 `MATERIALS` などは、生成スクリプトの既定のまま）。") if gen else ""
+    text = INTRO.replace("{name}", name).replace("{cdir}", cdir_name).replace("{extra}", extra)     # （INTRO には { } を含む Python の例があるので、format は使わない）
     intro = {"cell_type": "markdown", "id": "commented-intro", "metadata": {}, "source": to_lines(text.strip("\n"))}
     nb["cells"].insert(0, intro)
     for c in nb["cells"]:
@@ -214,7 +249,7 @@ def build(folder, name, cdir_name, fallback):
 
 
 def main():
-    names = [a for a in sys.argv[1:] if a in NOTEBOOKS] or list(NOTEBOOKS)
+    names = [a for a in sys.argv[1:] if a in NOTEBOOKS] or list(NOTEBOOKS)     # （--out <フォルダ> の値は、名前に当たらない）
     for n in names:
         build(*NOTEBOOKS[n])
 

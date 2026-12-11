@@ -1,4 +1,4 @@
-% 説明書：材料別の温度シフト GPR のノート（01_機械学習コードフォルダ/材料別_温度シフトファクター検討/ の下の 5 つ）
+% 説明書：材料別の温度シフト GPR のノート（01_機械学習コードフォルダ/材料別_温度シフトファクター検討/ の下の ①〜④ と、②の MCMC 版。2026-12-11 に MCMC 版を足した）
 % 生成：uv run python 04_補助スクリプト/build_mat_nb_manual.py（このひな形の @@項目@@ に、mat_common の設定と 05 フォルダのデータの概要を入れる）。
 % 01_機械学習コードフォルダ/材料別_温度シフトファクター検討 フォルダで「lualatex 説明書_材料別温度シフトGPRのノート.tex」を2回実行しても PDF を作り直せる（TeX Live の LuaLaTeX）。
 \documentclass[paper=a4paper,fontsize=10.5pt,line_length=44zw,number_of_lines=38]{jlreq}
@@ -40,7 +40,7 @@
 
 \title{材料別の温度シフト GPR のノートの説明書\\[0.6ex]{\large このフォルダを初めて開いた人のために：目的・調べること・使えるデータ・使い方}}
 \author{}
-\date{2026年11月6日}
+\date{2026年12月11日}
 
 \begin{document}
 \maketitle
@@ -49,27 +49,29 @@
 % =====================================================================
 \section{この文書について}
 
-この文書は、フォルダ \file{01_機械学習コードフォルダ/材料別_温度シフトファクター検討/} の中にある 6 つのノートブック（以下「ノート」）の説明書です。このフォルダを初めて開いた人が、\textbf{何を目的に、何を調べるコードなのか}、\textbf{どんなデータに使えるのか}、\textbf{どう実行し、結果をどこで見るのか}を、この 1 冊で分かるように書きました。機械学習や統計を初めて学ぶ人でも読めるように、専門の言葉は 9 章の用語集で説明しています。
+この文書は、フォルダ \file{01_機械学習コードフォルダ/材料別_温度シフトファクター検討/} の中にあるノートブック（以下「ノート」。①〜④の 4 つと、②の MCMC 版、それぞれの解説付きの版）の説明書です。このフォルダを初めて開いた人が、\textbf{何を目的に、何を調べるコードなのか}、\textbf{どんなデータに使えるのか}、\textbf{どう実行し、結果をどこで見るのか}を、この 1 冊で分かるように書きました。機械学習や統計を初めて学ぶ人でも読めるように、専門の言葉は 9 章の用語集で説明しています。
 
 \begin{table}[!htbp]
-\caption{このフォルダのノート。時間は、3 材料をまとめて実行したときの目安（全ショット版／条件ごとの平均版）}\label{tab:nbs}
+\caption{このフォルダのノート。時間は、3 材料をまとめて実行したときの目安（全ショット版／条件ごとの平均版。②の MCMC 版は、全ショット版の全厚み）}\label{tab:nbs}
 \small
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X r@{}}
 \toprule
 ノート（フォルダ） & 役割 & 時間 \\
 \midrule
-\textbf{① シフトファクター検討用}\newline \file{材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{材料別_温度シフトファクター検討用コード/}） & 温度の列（加熱シリンダ温度・流動中樹脂温度）ごとに温度のシフトファクターを推定して、シフトのないモデルと比べ、\textbf{どの列をシフトに使うのがよいか}を調べる。②で使う列の候補を出す & 約 2.5／5 時間 \\
-\textbf{② 学習用}\newline \file{材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{材料別_温度シフト機械学習コード/}） & 設定で決めた 1 つの列でシフトする\textbf{モデルを学習して}、データの確認・図・表・学習済みモデルを一式作る（報告書・発表資料用の図を含む） & 約 25／45 分 \\
-\textbf{③ 厚みごとの比較}\newline \file{材料別_厚みごとの比較_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{材料別_温度シフトファクター検討用コード/}） & ①のモデルを\textbf{キャビティ厚みごとに}見直す。厚みごとにシフトが効いているか、どちらの温度が適するか、厚みごとに学習したモデルと全厚みのモデルのどちらがよいか & 約 45 分 \\
-\textbf{④ Tff の入力の有無の比較}\newline \file{材料別_Tffの入力の有無の比較_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{材料別_温度シフトファクター検討用コード/}） & ①の C から流動中樹脂温度 $\Tff$ を外したモデル（C\_noTff）を学習し、\textbf{$\Tff$ を GP の入力に使ったほうがよいか}を、①のすべてのモデルと比べる（2026 年 11 月 6 日から） & 約 3 分 \\
-\textbf{解説付きの版}（2 つ）\newline \file{解説付き_…ipynb}\newline（①・②と同じフォルダ） & ①・②と同じコードの各行に、Python 初心者向けの解説のコメントを付けたもの。実行すると①・②と同じ結果になる & ①・②と同じ \\
+\textbf{① シフトファクター検討用}\newline \file{材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{01_材料別_温度シフトファクター検討用コード/}） & 温度の列（加熱シリンダ温度・流動中樹脂温度）ごとに温度のシフトファクターを推定して、シフトのないモデルと比べ、\textbf{どの列をシフトに使うのがよいか}を調べる。②で使う列の候補を出す & 約 2.5／5 時間 \\
+\textbf{② 学習用}\newline \file{材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）/}） & 設定で決めた 1 つの列でシフトする\textbf{モデルを学習して}、データの確認・図・表・学習済みモデルを一式作る（報告書・発表資料用の図を含む） & 約 25／45 分 \\
+\textbf{②の MCMC 版}\newline \file{材料別_温度シフトGPR_MCMC_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{02_材料別_温度シフト機械学習コード/02_MCMC(適応型RWM)/}） & ②と同じデータ・モデル・図表を作るが、シフトの係数とカーネルのハイパーパラメータの決め方を、格子と勾配法から\textbf{適応型 RWM の MCMC}に変えた版。予測は事後サンプルの混合分布（2026 年 11 月 17 日のユーザー依頼）。3 材料の複製もある（6.5 節） & 約 32 分 \\
+\textbf{③ 厚みごとの比較}\newline \file{材料別_厚みごとの比較_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{01_材料別_温度シフトファクター検討用コード/}） & ①のモデルを\textbf{キャビティ厚みごとに}見直す。厚みごとにシフトが効いているか、どちらの温度が適するか、厚みごとに学習したモデルと全厚みのモデルのどちらがよいか & 約 45 分 \\
+\textbf{④ Tff の入力の有無の比較}\newline \file{材料別_Tffの入力の有無の比較_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}\newline（\file{01_材料別_温度シフトファクター検討用コード/}） & ①の C から流動中樹脂温度 $\Tff$ を外したモデル（C\_noTff）を学習し、\textbf{$\Tff$ を GP の入力に使ったほうがよいか}を、①のすべてのモデルと比べる（2026 年 11 月 6 日から） & 約 3 分 \\
+\textbf{解説付きの版}（3 つ）\newline \file{解説付き_…ipynb}\newline（①・②・②の MCMC 版と同じフォルダ） & ①・②・②の MCMC 版と同じコードの各行に、Python 初心者向けの解説のコメントを付けたもの。実行すると元のノートと同じ結果になる & 元のノートと同じ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{points}
 \pt{読み方}2章で目的とモデルの考え方、3章でノートの関係と実行の順番をつかんでください。\textbf{自分のデータに使えるかは 4 章}、実行のしかたは 5 章、ノートごとの詳しい中身は 6 章です。困ったときは 8 章を見てください。
-\pt{関係する文書}結果の図と表の見方は、\file{05_材料ごとの機械学習データと予測検証データ/} の 2 つの説明書（\file{学習結果説明_材料別温度シフトGPR.pdf}・\file{学習結果説明_厚みごとの温度シフト.pdf}）にあります（2026 年 10 月 26 日までの結果で書いたもので、結果のフォルダの名前は当時の構成です）。記号・モデル名・列名の一覧は \file{results/学習結果説明_記号表.pdf} の「材料別 GPR」の章です。
+\pt{②と②の MCMC 版}同じ目的の 2 つの版です。\textbf{どちらも、本番・発表の数値に使います}（2026 年 12 月 11 日のユーザーの決定）。違いは、シフトの係数とハイパーパラメータの決め方と、それに伴う判定・予測・出力で、6.5 節の表 \ref{tab:mcmcdiff} にまとめました。
+\pt{関係する文書}結果の図と表の見方は、\file{05_材料ごとの機械学習データと予測検証データ/06_学習結果説明書/} の 2 つの説明書（\file{学習結果説明_材料別温度シフトGPR.pdf}・\file{学習結果説明_厚みごとの温度シフト.pdf}）にあります（2026 年 10 月 26 日までの結果で書いたもので、結果のフォルダの名前は当時の構成です）。記号・モデル名・列名の一覧は \file{results/学習結果説明_記号表.pdf} の「材料別 GPR」の章です。
 \pt{作り直し方}この PDF は、リポジトリ直下で \texttt{uv run python 04\_補助スクリプト/build\_mat\_nb\_manual.py} を実行すると作り直せます。学習データの列・結果のフォルダの名前・材料の表は、コード（\file{04_補助スクリプト/mat_common.py}）から取って入れています。
 \end{points}
 
@@ -113,6 +115,7 @@ A\_Tset\_Arr など & 縦だけずらす対案（$a_h=1$）。設定で選んだ
 カーネル & 6月のノート（\file{01_機械学習コードフォルダ/原案_6月/GPR6月_ARD対応Matern52カーネル ＋ ホワイトノイズ.ipynb}）と同じ ARD Matern 5/2 ＋ ホワイトノイズに、線形項を足したもの（外挿で平均に戻らないように） \\
 シフトの式 & $a_h$（横）は「温度が変わると、同じ粘度になるせん断速度が $a_h$ 倍ずれる」、$a_v$（縦）は「同じせん断速度で、粘度が $a_v$ 倍になる」。基準温度 $T_{\mathrm{ref}}$ で 1。型は\textbf{アレニウス型}と \textbf{WLF 型}の 2 つで、\textbf{材料ごとに分けず、どの材料にも当てはめる}（①③は設定 \file{SHIFT_FORMS} の型をすべて〔既定は両方〕、②は設定で 1 つを選ぶ。2026 年 11 月 2 日のユーザーの決定。③は 2026 年 11 月 5 日から①と同じ。それまでは PP・粉砕材混合 PP がアレニウス型、GPPS が WLF 型）。WLF 型の $T_g$ は材料ごと（表 \ref{tab:mats}） \\
 係数の決め方 & シフトの係数（B は横と縦の 2 つ、A は縦の 1 つ）を格子の上で動かし、各点で GPR を学習して、データへの合い具合（対数周辺尤度 LML）が最大の点を採る（プロファイル尤度）。2026 年 11 月 3 日から、すべての点を最良の点の答えから計算し直し（見直し）、95\% 区間の端が決まるまで細かい格子を足す（局所解で区間が狭く出るのを防ぐため） \\
+係数の決め方（MCMC 版） & 係数もカーネルのハイパーパラメータも、\textbf{適応型 RWM の MCMC}（マルコフ連鎖モンテカルロ）で、事後分布としてまとめてサンプリングする（格子は使わない）。係数の推定値は事後分布の中央値、95\% 区間は 2.5〜97.5\%。支持の判定は、A（縦だけ）は縦の係数の 95\% 区間が 0 を含まないこと、B は (0, 0) が 95\% の楕円の外にあること。予測は、事後サンプルの予測を混ぜた分布（混合分布）で出す（②の MCMC 版。6.5 節） \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -142,9 +145,12 @@ A\_Tset\_Arr など & 縦だけずらす対案（$a_h=1$）。設定で選んだ
 \node[nb=orange!12, right=15mm of study] (thick) {\textbf{③ 厚みごとの比較}\\①のモデルを\\厚みごとに見直す};
 \node[nb=red!8, above=8mm of thick] (tff) {\textbf{④ Tff の入力の有無の比較}\\①の C から $T_{\mathrm{ff}}$ を外して比べる};
 \node[nb=green!10, below=22mm of study] (train) {\textbf{② 学習用}\\設定 \texttt{SHIFT\_COL}・\texttt{SHIFT\_FORM}\\の 1 つのモデルを学習};
-\node[nb=gray!10, below=22mm of thick] (res) {\textbf{学習結果フォルダ}（材料ごと）\\3 つのノートが、それぞれの\\場所に結果を書く（5.4 節）};
+\node[nb=gray!10, below=22mm of thick] (res) {\textbf{学習結果フォルダ}（材料ごと）\\ノートが、それぞれの\\場所に結果を書く（5.4 節）};
+\node[nb=green!10, below=9mm of train] (trainm) {\textbf{②の MCMC 版}\\②と同じ設定の 1 つのモデルを\\MCMC で学習（名前に MCMC の\\フォルダに結果を書く）};
 \draw[arr] (csv) -- (study);
 \draw[arr] (csv) |- (train);
+\draw[arr] (csv) |- (trainm);
+\draw[arr, gray] (trainm.east) -| (res.south);
 \draw[arr] (study) -- node[lab, above=1pt] {学習済み} node[lab, below=1pt] {モデル} (thick);
 \draw[arr, dashed] (study) -- node[lab, left=2pt] {まとめの \texttt{SHIFT\_COL}・\\\texttt{SHIFT\_FORM} の候補を\\見て人が決め、②に書く} (train);
 \draw[arr] (study.north east) -- node[lab, above left=0pt] {C と表} (tff.west);
@@ -152,16 +158,17 @@ A\_Tset\_Arr など & 縦だけずらす対案（$a_h=1$）。設定で選んだ
 \draw[arr, gray] (thick) -- (res);
 \draw[arr, gray] (study.south east) -- (res.north west);
 \end{tikzpicture}
-\caption{4 つのノートの関係。実線はノートが読むもの、破線は人が決めること}\label{fig:flow}
+\caption{ノートの関係（②の MCMC 版は、②と同じ位置づけ。①の結果は読まない）。実線はノートが読むもの、破線は人が決めること}\label{fig:flow}
 \end{figure}
 
 \begin{enumerate}[itemsep=0.4ex,topsep=0.5ex]
 \item \textbf{①シフトファクター検討用を実行する}。選んだすべての材料に、アレニウス型と WLF 型の両方を当てはめて比べます（設定 \file{SHIFT_FORMS}）。最後の「まとめ」に、材料ごとに「学習用のノートの \file{SHIFT_COL}・\file{SHIFT_STRUCT}・\file{SHIFT_FORM} の候補」が出ます（列と型の組ごとに、温度のシフトが支持されるか、A と B のどちらかを決め、残った組の LML が最も大きいもの。どれも支持されなければ、シフトなしの \file{None} も候補。選び方は 6.1 節の表 \ref{tab:study} の後）。
 \item \textbf{②学習用の設定 \file{SHIFT_COL}・\file{SHIFT_FORM} を決めて、実行する}。候補を参考に、3data の誤差なども見て、人が決めます。\file{SHIFT_FORM} の型は、選んだすべての材料に使います（材料で候補の型が違うときは、材料ごとに実行を分けるか、どちらかにそろえる）。決まっていれば、①を飛ばして②だけを実行してもかまいません（2026 年 10 月 23 日の結果では、全ショット版で B\_Tset が支持され、既定の \file{SHIFT_COL} は加熱シリンダ温度です。既定の \file{SHIFT_FORM} はアレニウス型）。厚みごとに学習するときは、設定 \file{THICKNESS} に厚みを書いて、厚みごとに 1 回ずつ実行します（2026 年 11 月 5 日から。6.2 節）。
+\item \textbf{②の MCMC 版は、②と同じ設定（\file{SHIFT_COL}・\file{SHIFT_STRUCT}・\file{SHIFT_FORM}・\file{THICKNESS}）を決めて実行する}（①③④とは独立で、①を飛ばせる）。結果は、\textbf{名前に「MCMC」を含む別の学習結果フォルダ}に書きます（②の結果を上書きしないため。名前に MCMC がないと止まる）。②と②の MCMC 版は、どちらも本番・発表の数値に使います（2026 年 12 月 11 日のユーザーの決定。6.5 節）。
 \item \textbf{③厚みごとの比較は、①の後で実行する}（②とは独立）。①と同じ入力の取り方（\file{INPUT_MODE}）にします。③の \file{SHIFT_COLS}・\file{STRUCTS}・\file{SHIFT_FORMS} は①と同じ書き方・同じ既定で、①で学習したモデルの中から選びます（どちらも既定なら、そのままでよい。③は、その組み合わせのモデルと C を読む。2026 年 11 月 5 日から）。
 \item \textbf{④Tff の入力の有無の比較も、①の後で実行する}（②③とは独立）。①と同じ \file{INPUT_MODE} にし、①で選んだ学習結果フォルダを選びます。通常版と温度適切版は学習結果フォルダが別なので、版ごとに 1 回ずつ実行します（6.4 節）。
 \end{enumerate}
-解説付きの版は、元のノートと同じ動きをするので、どちらか一方を実行すれば十分です（同じ学習結果フォルダを選ぶと、結果は上書きされます）。
+解説付きの版は、元のノートと同じ動きをするので、どちらか一方（元のノートか解説付きの版）を実行すれば十分です（同じ学習結果フォルダを選ぶと、結果は上書きされます）。
 
 % =====================================================================
 \section{使えるデータ（学習ファイルの条件）}
@@ -233,9 +240,9 @@ CSV は \textbf{UTF-8}（BOM 付きでも、なしでもよい）で保存して
 \toprule
 記号 & 名前 & 05 フォルダの材料フォルダ & $T_{\mathrm{ref}}$ & WLF 型の $T_g$（仮置き） \\
 \midrule
-\file{PP} & PP & \file{01_バージンPP再々実験} & 210 ℃ & $-10$ ℃ \\
-\file{MIX} & 粉砕材混合PP & \file{02_粉砕材混合PP実験} & 210 ℃ & $-10$ ℃ \\
-\file{GPPS} & GPPS & \file{03_GPPS実験} & 220 ℃ & $100$ ℃ \\
+\file{PP} & PP & \file{01_バージンPP再々実験(データと結果)} & 210 ℃ & $-10$ ℃ \\
+\file{MIX} & 粉砕材混合PP & \file{02_粉砕材混合PP実験(データと結果)} & 210 ℃ & $-10$ ℃ \\
+\file{GPPS} & GPPS & \file{03_GPPS実験(データと結果)} & 220 ℃ & $100$ ℃ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -306,7 +313,7 @@ GPPS & 検証（3data） & 80（30） & 1〜3 & 200・220・240 & 1・1.5・2 & 
 \subsection{設定エリア}
 各ノートの最初のコードのセル（「セル1：設定エリア」）だけを直して、最初から実行し直します。ほかのセルは直しません。主な共通の設定は表 \ref{tab:settings} のとおりです。
 \begin{table}[!htbp]
-\caption{3 つのノートに共通する主な設定}\label{tab:settings}
+\caption{ノートに共通する主な設定（②の MCMC 版にない設定と、MCMC 版だけの設定は、6.5 節）}\label{tab:settings}
 \small
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -323,7 +330,7 @@ GPPS & 検証（3data） & 80（30） & 1〜3 & 200・220・240 & 1・1.5・2 & 
 \file{SHIFT_FORMS}・\file{SHIFT_FORM} & シフトファクターの型（\file{"arrhenius"}・\file{"wlf"}）。①③は \file{SHIFT_FORMS}（①は比べる型、③は読む型。既定は両方）、②は \file{SHIFT_FORM} で 1 つ（既定はアレニウス型）。どれも、選んだすべての材料に同じ型を当てはめる \\
 \file{SHIFT_CFG}・\file{FORM_CFG} & 材料ごとの基準温度と WLF 型の $T_g$（\file{SHIFT_CFG}）、型ごとの係数を調べる範囲と細かい格子（\file{FORM_CFG}）（①・②） \\
 \file{FIG_DPI}、\file{SHOW_FIGS} & 保存する図の解像度（600 dpi）、図をノートにも表示するか \\
-\file{N_JOBS} & 並列に計算する数（8。CPU の数に合わせる） \\
+\file{N_JOBS} & 並列に計算する数（8。CPU の数に合わせる。②の MCMC 版では、チェーンを並列に回す数の上限） \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -339,7 +346,7 @@ GPPS & 検証（3data） & 80（30） & 1〜3 & 200・220・240 & 1・1.5・2 & 
 \end{points}
 \begin{Verbatim}[frame=single,fontsize=\small,xleftmargin=1em]
 FILES = {"PP": {
-    "学習": r"05_材料ごとの機械学習データと予測検証データ\01_バージンPP再々実験"
+    "学習": r"05_材料ごとの機械学習データと予測検証データ\01_バージンPP再々実験(データと結果)"
             r"\01_学習・検証データ\学習データ_pp_max_5data"
             r"\結合_03_pp_max_5data_外れ値なし.csv",
     "検証": r"…\結合_05_pp_max_3data(no1.5-3.0)_外れ値なし.csv",
@@ -397,7 +404,8 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 \begin{points}
 \pt{図}すべて 600 dpi の PNG 1 枚だけを保存します（報告書・発表資料にそのまま使える大きさ）。
 \pt{Git}学習結果フォルダをリポジトリの中に置いた場合、この構成の PNG と学習済みモデル（\file{.joblib}）は Git の管理外です（\file{.gitignore}）。CSV は管理されます。
-\pt{前の結果}2026 年 10 月 26 日までの結果は、\file{05_…/<材料フォルダ>/<番号>_学習結果/<材料フォルダ>_学習結果(5all学習データ)/}（2026 年 11 月 2 日に \file{<材料フォルダ>_学習結果/} から名前を変え、11 月 3 日に \file{<番号>_学習結果/} の下に移しました）の \file{ショットごとの入力/}・\file{条件平均の入力/} に、当時の構成のまま残してあります（2 つの結果の説明書と発表資料が読むため）。
+\pt{②の MCMC 版}同じ構成で、名前に「MCMC」を含む別の学習結果フォルダ（例：\file{4回目_01_バージンPP再々実験_学習結果_MCMC/}。最新の②の学習結果フォルダの隣）に書きます。モデルのフォルダに、②にないファイルが増え、プロファイル尤度と損失関数の推移の図・表は作りません（6.5 節）。
+\pt{前の結果}2026 年 10 月 26 日までの結果は、\file{05_…/<材料フォルダ>/<番号>_学習結果/1回目_<材料の名前>_学習結果/}（2026 年 11 月 2 日に \file{<材料フォルダ>_学習結果/} から \file{<材料フォルダ>_学習結果(5all学習データ)/} に名前を変え、11 月 3 日に \file{<番号>_学習結果/} の下に移し、その後、\file{1回目_…} に名前が変わりました。材料フォルダは、11 月 12 日から \file{<材料の名前>(データと結果)/}）の \file{ショットごとの入力/}・\file{条件平均の入力/} に、当時の構成のまま残してあります（2 つの結果の説明書と発表資料が読むため）。
 \end{points}
 
 \subsection{判定}
@@ -416,7 +424,7 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 
 \subsection{① シフトファクター検討用}
 \begin{points}
-\pt{ファイル}\file{材料別_温度シフトファクター検討用コード/材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
+\pt{ファイル}\file{01_材料別_温度シフトファクター検討用コード/材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
 \pt{目的}温度のデータ列と型（アレニウス型・WLF 型）の組み合わせごとに、シフトファクターを推定して、シフトのない基準のモデル C と比べ、\textbf{どの列と型をシフトに使うのが適しているか}を調べます。②で使う列と型（\file{SHIFT_COL}・\file{SHIFT_FORM}）を決める材料にします。
 \pt{主な設定}\file{SHIFT_COLS}：比べる列（既定 \file{["加熱シリンダ温度[℃]", "流動中樹脂温度(℃)"]}）。\file{SHIFT_FORMS}：比べる型（既定 \file{["arrhenius", "wlf"]}）。列と型の組み合わせごとに B\_Tset\_Arr・B\_Tset\_WLF・B\_Tff\_Arr・B\_Tff\_WLF ができる（C はいつも学習する）。\file{STRUCTS}：シフトの形（既定 \file{["B", "A"]}〔2026 年 11 月 3 日から。まとめの候補の選び方で A と B を比べるため〕。\file{["B"]} だけにすると速い）。\file{MAIN_KEY}：図をノートに表示するモデル。
 \pt{時間}3 材料・2 つの型・\file{STRUCTS} が既定で、全ショット版 約 2.5 時間、条件ごとの平均版 約 5 時間（2026 年 11 月 3 日に、プロファイル尤度の見直しと区間の延長を足した後の、1 材料分の計測からの見積もり。大部分は B のプロファイル尤度）。
@@ -448,7 +456,7 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 
 \subsection{② 学習用}
 \begin{points}
-\pt{ファイル}\file{材料別_温度シフト機械学習コード/材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
+\pt{ファイル}\file{02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）/材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
 \pt{目的}シフトに使う列を 1 つ決めて、\textbf{そのモデルを学習し、データの確認から報告書用の図まで一式を作ります}。6月のノートの図（損失関数の推移・特徴スケール・カーネル行列・依存性グラフ・せん断速度 ― 粘度・3次元グラフ）を、同じ見せ方で作ります。
 \pt{主な設定}\file{SHIFT_COL}：シフトに使う列（学習ファイルの列名で書く）。\file{"加熱シリンダ温度[℃]"}（既定。B\_Tset\_Arr・B\_Tset\_WLF）、\file{"流動中樹脂温度(℃)"}（B\_Tff\_Arr・B\_Tff\_WLF）、\file{None}（シフトなし。C）。GPPS の書き方 \file{"加熱シリンダ温度(℃)"}、短い名前 \file{"Tset"}・\file{"Tff"} も使えます。温度でない列を書くと止まります。\file{SHIFT_STRUCT}：\file{"B"}（横・縦）か \file{"A"}（縦だけ）。\file{SHIFT_FORM}：型（\file{"arrhenius"}〔既定〕か \file{"wlf"}。選んだすべての材料に同じ型を使う。記号の末尾が \_Arr・\_WLF になる）。\file{THICKNESS}：学習する厚み（2026 年 11 月 5 日から）。\file{None}（既定）なら全厚みの 5data で 1 つのモデルを学習します。厚みの数（例：\file{0.5}）を書くと、その厚みの 5data だけで学習し、同じ厚みの 3data で検証します（データの確認〔外れ値・\PIII\ の性質〕は、どちらでも全厚みで行う）。厚みごとに、値を変えて 1 回ずつ実行します。その厚みのデータがない材料（GPPS の 0.5 mm など）は、その回は学習しません。そのほか、外れ値を一覧に登録する材料（\file{OUTLIER_REGISTER}）、参考の Cross-WLF の設定（\file{CWLF_*}）。
 \pt{時間}3 材料で、全ショット版 約 35 分、条件ごとの平均版 約 60 分（2026 年 11 月 3 日の見直しと区間の延長を足した後の見積もり。C なら約 10 分）。
@@ -482,7 +490,7 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 
 \subsection{③ 厚みごとの比較}
 \begin{points}
-\pt{ファイル}\file{材料別_温度シフトファクター検討用コード/材料別_厚みごとの比較_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
+\pt{ファイル}\file{01_材料別_温度シフトファクター検討用コード/材料別_厚みごとの比較_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
 \pt{目的}①で全厚みのデータから学習したモデルを、\textbf{キャビティ厚みごとに}見直します。調べることは 3 つです：厚みごとに温度シフトが効いているか（4 節）、厚みごとにシフトに使う温度は $\Tff$ と $\Tset$ のどちらが適しているか（5〜8 節）、厚みごとに学習したモデルと全厚みのモデルのどちらがよいか（9 節）。
 \pt{前提}①を、同じ \file{INPUT_MODE} で実行しておくこと。③の \file{SHIFT_COLS}・\file{STRUCTS}・\file{SHIFT_FORMS} で選んだモデルを①で学習していないと、読み込みで止まります。厚みが 2 水準以上あるデータを想定しています。
 \pt{主な設定}\file{SHIFT_COLS}・\file{STRUCTS}・\file{SHIFT_FORMS}（読むモデル。①と同じ書き方・同じ既定。2026 年 11 月 5 日から。それまでは型 1 つの \file{SHIFT_FORM} と B の 2 つのモデルだけ）。シフトの形と型が同じで、シフトに使う温度だけが違うモデルを「組」（例：\file{B_Arr} は B\_Tset\_Arr と B\_Tff\_Arr）にまとめ、$\Tff$ か $\Tset$ かを組ごとに比べます。\file{MAIN_KEY}（その組の図をノートに表示）、\file{THICK_PROFILE}（厚みごとのプロファイル尤度と 9 節を行うか。\file{False} で速くなる）、\file{THICK_MODELS}（9 節）、差ありとする基準 \file{A_CLEAR}（0.5 ポイント）・\file{DL_CLEAR}（3.0）・\file{ERR_CLEAR}（1.0 ポイント）、学習結果グラフの点 \file{FLOW_POINTS}。
@@ -509,7 +517,7 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 
 \subsection{④ Tff の入力の有無の比較}
 \begin{points}
-\pt{ファイル}\file{材料別_温度シフトファクター検討用コード/材料別_Tffの入力の有無の比較_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
+\pt{ファイル}\file{01_材料別_温度シフトファクター検討用コード/材料別_Tffの入力の有無の比較_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
 \pt{目的}「流動中樹脂温度 $\Tff$ は、シフトの役目を果たさなくても、GP の入力に使ったほうがよいか」を調べます（2026 年 11 月 6 日のユーザーの問いから）。今のモデルは、どれも $\Tff$ を GP の入力かシフトのどちらかに使っています（表 \ref{tab:models}）。④は、①の C から $\Tff$ を外したモデル \textbf{C\_noTff}（$\ln\eta=f(\ln\gd,\ \ln\PIII,\ \Tset)$。シフトなし）を同じ 5data で学習し、①のすべてのモデルと比べます。C\_noTff は、A\_Tff・B\_Tff の係数を 0 にした点と同じモデルなので、その LML は①の \file{シフトファクターの推定.csv} の \file{LML_at_0} とも一致するはずです（④で確かめます）。
 \pt{前提}①を、同じ \file{INPUT_MODE} で、基準の C を含めて実行しておくこと（④は、①の学習済みの C・3data の予測値・表を読みます）。
 \pt{比べ方}対数周辺尤度（LML）は、\textbf{同じ材料・同じ版の中だけ}で比べます（材料や版が違うと、LML の大きさはデータの行数とばらつきで決まるため）。パラメータの数の差には基準（1 つで 1.92、2 つで 3.0）を当てます。3data の誤差（$\ln\eta$ の RMSE・被覆率）は、①の全モデルと並べます。
@@ -538,11 +546,67 @@ A\_Tff\_WLF & \file{A_Tff_WLF_WLF型の縦だけの温度シフトに型内樹�
 
 \textbf{注意}：$\Tff$ は流れの結果で、予測のときには事前に分かっている必要があります。$\Tff$ を本番の入力から外すかは、④の結果を見て人が決めます（外す場合は、②に設定を足す別の作業になります）。
 
+\subsection{② の MCMC 版（適応型 RWM）}\label{sec:mcmc}
+\begin{points}
+\pt{ファイル}\file{02_材料別_温度シフト機械学習コード/02_MCMC(適応型RWM)/材料別_温度シフトGPR_MCMC_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}。同じフォルダに、材料ごとの複製 \file{PP_温度シフトGPR_MCMC_…}・\file{MIXPP_…}・\file{GPPS_…} があります（設定 \file{MATERIALS} をその材料 1 つにし、\file{SHIFT_STRUCT} を本番の形〔PP・粉砕材混合 PP は \file{"A"}、GPPS は \file{"B"}〕にしたもの。②にも同じ分け方の複製があります）。
+\pt{目的}②と同じデータ・モデル・図表を作りますが、\textbf{対数周辺尤度（LML）の扱い}だけを、勾配法（L-BFGS-B）での最大化から、MCMC でのサンプリングに変えています（2026 年 11 月 17 日のユーザー依頼）。シフトの係数（$\Eh$・$\Ev$ など）も、カーネルのハイパーパラメータと一緒にサンプリングします（格子は使いません）。
+\pt{使い分け}②と②の MCMC 版は、\textbf{どちらも本番・発表の数値に使います}（2026 年 12 月 11 日のユーザーの決定）。2026 年 12 月 1 日の本番の実行（3 材料で 14 回）では、支持の判定は 14 回すべて②と一致し、全厚みの 3data の RMSE の差は 0.0003〜0.004 でした。厚みごとでは、粉砕材混合 PP と GPPS の 1.5 mm で、MCMC 版の低速側の誤差が②より大きくなりました（理由は未確認）。
+\pt{時間}2026 年 12 月 1 日の本番の実行（全ショット版）で、全厚みは PP が約 15 分、粉砕材混合 PP が約 11 分、GPPS が約 6 分。厚みごとは 11 回で約 20 分でした。収束の基準に届かないと本番を続きから足すので、その分だけ増えます（PP の 1.0 mm は、上限を上げてやり直しました）。予測を混合分布で出すので、図のセルも②より時間がかかります。
+\pt{主な設定}②と同じ設定（\file{SHIFT_COL}・\file{SHIFT_STRUCT}・\file{SHIFT_FORM}・\file{THICKNESS} など）に加えて、MCMC 版だけの設定があります（表 \ref{tab:mcmcset}）。②の \file{N_RESTARTS}・\file{PROFILE_RESTARTS}・\file{FINE_B}・\file{FINE_A}・\file{MAX_REFINE}・\file{MAX_EXTEND} は、このノートにはありません。\file{FORM_CFG} は、WLF 型の係数 $A_2$ だけを使います（格子の設定は使いません）。
+\end{points}
+\begin{table}[!htbp]
+\caption{②と②の MCMC 版の違い}\label{tab:mcmcdiff}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+項目 & ②（勾配法・プロファイル尤度） & ②の MCMC 版 \\
+\midrule
+係数（$\Eh$・$\Ev$）の決め方 & 格子の各点で GP を学習し、LML が最大の点を採る（プロファイル尤度） & 係数もカーネルのハイパーパラメータも、MCMC で事後分布をサンプリングする（格子は使わない） \\
+ハイパーパラメータ & 最尤推定（L-BFGS-B。やり直し \file{N_RESTARTS} 回の中の最良の解） & 事後サンプル。出発点は、係数 0 で最尤推定したカーネル（\file{MCMC_INIT}） \\
+事前分布 & なし（最尤） & カーネルは探索範囲の中で対数一様、係数は \file{SHIFT_PRIOR} の範囲で一様 \\
+係数の推定値と区間 & LML が最大の点と、最大から 1.92 以内の範囲 & 事後分布の中央値と、2.5〜97.5\%（列の名前は②と同じ） \\
+支持の判定 & 係数 0 との LML の差 $\Delta$LML（A は 1.92、B は 3.0 以上） & A は縦の係数の 95\% 区間が 0 を含まない。B は (0, 0) が 95\% の楕円の外（マハラノビス距離の 2 乗が 5.99 を超える） \\
+収束の確かめ & やり直し（\file{N_RESTARTS} 回）の中で LML が最大の解を採る。局所解の目安には、乱数シードを変えた確認がある（7.1 節。①の結果が対象） & R-hat が 1.01 以下、ESS が 400 以上、採択率が 0.15〜0.40。届かないと本番を足す \\
+予測 & 最終モデル 1 つ & 事後サンプル \file{N_PRED_DRAWS}（200）組の予測を混ぜた分布。95\% 予測区間は、平均 ± 1.96 × 標準偏差 \\
+結果のフォルダ & 自由 & 名前に「MCMC」を含む（含まないと止まる） \\
+増える出力 & ― & \file{MCMC_事後サンプル.csv}・\file{MCMC_収束の診断.csv}・\file{事後分布の要約.csv}・\file{事後分布_係数.png}・\file{事後分布_ハイパーパラメータ.png}・\file{MCMC_トレース.png}。\file{ハイパーパラメータ.csv} は、代表点（対数事後確率が最大のサンプル）の値と、事後分布の中央値・95\% 区間を並べる \\
+なくなる出力 & ― & プロファイル尤度の図・表、損失関数の推移の図 \\
+同じもの & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.8\linewidth-18pt\relax}}{データの確認と外れ値の検知（規則 f の GPR は勾配法のまま）、参考の Cross-WLF、せん断速度 ― 粘度などの図の種類と書式。セル14（3data の検証のパリティ図）とセル16（せん断速度 ― 粘度の学習結果グラフ）の見た目の設定は、②でユーザーが手で直した値にそろえてある（2026 年 12 月 11 日）} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[!htbp]
+\caption{②の MCMC 版だけの設定（「セル1：設定エリア」）}\label{tab:mcmcset}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+設定 & 意味（既定） \\
+\midrule
+\file{MCMC_CHAINS} & チェーン（独立な探索の列）の数（4）。並列に回す \\
+\file{MCMC_WARM} & 調整期間の反復数（5000）。提案の分布の大きさと形を合わせる期間で、サンプルには使わない \\
+\file{MCMC_SAMPLES} & 本番の反復数（1 チェーンあたり 20000）。減らすと速いが、収束の判定が ★ になりやすい \\
+\file{MCMC_MAX_SAMPLES} & 収束の基準に届かないとき、本番を続きから足す上限（100000） \\
+\file{MCMC_RHAT}・\file{MCMC_ESS} & 収束の基準。R-hat（チェーンどうしの食い違い）がこれ以下（1.01）、有効サンプル数 ESS がこれ以上（400） \\
+\file{MCMC_TARGET_ACC} & 調整期間に合わせる、目標の採択率（0.234） \\
+\file{MCMC_INIT}・\file{MCMC_INIT_RESTARTS} & 出発点。\file{"mle"}（既定）は、係数 0 で最尤推定したカーネルから（最尤推定のやり直しは 5 回）、\file{"default"} はカーネルの既定値から \\
+\file{SHIFT_PRIOR} & 係数の事前分布（一様分布）の範囲。h が横、v が縦。既定は、アレニウス型が h −20〜40・v −20〜60 [kJ/mol]、WLF 型が h −20〜40・v −20〜40（②の格子の範囲と同じ）。事後分布が端に届いたら（★）広げる \\
+\file{N_PRED_DRAWS} & 予測に使う事後サンプルの数（200）。全チェーンから等間隔に選ぶ \\
+\file{REQUIRE_MCMC_FOLDER} & \file{True}（既定）なら、学習結果フォルダの名前に「MCMC」がないと止める（②の結果の上書きを防ぐ） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{points}
+\pt{節の流れ}表 \ref{tab:train} の②と同じです。違うのは「5. 学習」で、MCMC（セル6）→ 事後分布の要約と係数の支持（セル6b）→ 事後分布の図（セル7）→ 最終モデル（代表点）のハイパーパラメータと事後分布の表（セル8）→ トレースプロット・特徴スケール・カーネル行列（セル9〜11）の順です。「6. シフトファクター」の図は、帯を事後サンプルの 2.5〜97.5\% にし、マスターカーブは事後分布の中央値の係数でずらします。
+\pt{判定の ★}収束の基準（R-hat・ESS・採択率）に届かない／係数の 95\% 区間が事前分布の端に届く／係数が支持されない、などです。収束が ★ のときは、\file{MCMC_トレース.png} でチェーンが別々の所に止まっていないかを見て、\file{MCMC_SAMPLES}・\file{MCMC_MAX_SAMPLES} を増やします。端に届いたときは、\file{SHIFT_PRIOR} を広げてやり直すか、結果としてそのまま扱います。
+\pt{読むときの注意}ハイパーパラメータの多く（線形項の振幅と $\sigma_0$ など）は、データでは決まらず、範囲の端に張り付くことがあります（予測への影響は小さいことが多い）。予測は 1 点ではなく混合分布なので、②より予測の幅が広くなることがあります（特にデータのない低速側）。
+\pt{ノートの外で使う}学習済みモデルには、代表点の GP のほかに、予測に使う事後サンプル（\file{draws}）が入っています。ノートの外で予測するときは、\file{04_補助スクリプト} の \file{from mat_mcmc import *} で読み込んだ \file{predict} を使います（\file{mat_common} の \file{predict} だけでは、代表点の 1 点の予測になります）。
+\end{points}
+
 \subsection{解説付きの版}
 \begin{points}
-\pt{ファイル}\file{材料別_温度シフト機械学習コード/解説付き_材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb} と \file{材料別_温度シフトファクター検討用コード/解説付き_材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
-\pt{何か}①・②と同じコードの各行の上に、Python 初心者向けの解説の行（\texttt{\#} ▶ で始まるコメント）を差し込んだものです。最初のセルに、Python の書き方の基本の表があります。コメントは実行に影響しないので、\textbf{実行すると元のノートと同じ結果が、同じ場所に保存されます}。
-\pt{使い方}コードを読んで学ぶときに使います。実行は、元のノートと解説付きの版のどちらか一方で十分です。③・④には解説付きの版はありません。
+\pt{ファイル}\file{02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）/解説付き_材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}、\file{01_材料別_温度シフトファクター検討用コード/解説付き_材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}、\file{02_材料別_温度シフト機械学習コード/02_MCMC(適応型RWM)/解説付き_材料別_温度シフトGPR_MCMC_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb}
+\pt{何か}①・②・②の MCMC 版と同じコードの各行の上に、Python 初心者向けの解説の行（\texttt{\#} ▶ で始まるコメント）を差し込んだものです。最初のセルに、Python の書き方の基本の表があります。コメントは実行に影響しないので、\textbf{実行すると元のノートと同じ結果が、同じ場所に保存されます}。
+\pt{使い方}コードを読んで学ぶときに使います。実行は、元のノートと解説付きの版のどちらか一方で十分です。③・④には解説付きの版はありません。②の MCMC 版の解説付きは、新しいセルと変えたセル（MCMC の部品・MCMC・事後分布・設定・セル14 と 16 など）の解説を足したもので、②と同じ中身のセルには②の解説を使っています。
 \end{points}
 
 % =====================================================================
@@ -565,9 +629,11 @@ uv run python 04_補助スクリプト/mat_seed_check.py shot 5 20
 \midrule
 ① シフトファクター検討用 & \file{build_mat_shiftfactor_nb.py}。①②で同じセルの中身は \file{mat_nb_cells.py}、共通の部品は \file{mat_common.py} \\
 ② 学習用 & \file{build_mat_shift_nb.py}（部品は①と同じ） \\
+②の MCMC 版 & \file{build_mat_shift_mcmc_nb.py [--material PP|MIX|GPPS]}。②のノートを作ってから、そのセルを置き換える形（置き換える文が変わると、止まって知らせる）。MCMC の部品は \file{mat_mcmc.py}。セル14 と 16 の図の設定は、下の表 \file{mat_fig_settings.py} の値（②の手直しにそろえた値）。②や \file{mat_nb_cells.py} を直したら、MCMC 版も作り直す \\
+図の設定の表 & \file{mat_fig_settings.py}。②のセル14（パリティ図）・16（学習結果グラフ）の図の設定のうち、ユーザーが②のノートで手で直した値の表（\file{FIG_VALID}・\file{FIG_FLOW}）。②の MCMC 版と、②の解説付きの版を作るときに入れる。②の設定をまた直したら、この表と解説ファイル（\file{mat_shift_nb_解説/code18.txt}・\file{code20.txt}）を直して、2 つを作り直す。②のノートと表が合っているかは、\file{check_mat_fig_settings.py} で確かめる \\
 ③ 厚みごとの比較 & \file{build_mat_thick_nb.py}。厚みごとの部品は \file{mat_thickness.py} \\
 ④ Tff の入力の有無の比較 & \file{build_mat_tff_input_nb.py}（C\_noTff は、このノートの中だけで足す。\file{mat_common.py} は変えない） \\
-解説付きの版 & \file{build_mat_shift_nb_commented.py [学習|検討]}。解説は \file{mat_shift_nb_解説/}・\file{mat_shiftfactor_nb_解説/}（元のノートのセルが変わるとエラーで知らせるので、解説を直す） \\
+解説付きの版 & \file{build_mat_shift_nb_commented.py [学習|検討|MCMC]}。解説は \file{mat_shift_nb_解説/}・\file{mat_shiftfactor_nb_解説/}・\file{mat_shift_mcmc_nb_解説/}（元のノートのセルが変わるとエラーで知らせるので、解説を直す。MCMC 版は、変えたセルだけ \file{mat_shift_mcmc_nb_解説/} に置き、ほかは②の解説を使う）。②の解説付きの元のノートは、手で直した②のノートを読まず、②の生成スクリプトの素の出力に図の設定の表を入れたものを使う \\
 この説明書 & \file{build_mat_nb_manual.py}（ひな形 \file{report_mat_nb_manual_template.tex}） \\
 \bottomrule
 \end{tabularx}
@@ -576,22 +642,27 @@ uv run python 04_補助スクリプト/mat_seed_check.py shot 5 20
 例（リポジトリ直下から。\file{<ノートのパス>} には、作るノートの場所〔このフォルダの中のノートの場所〕を、リポジトリ直下からのパスで書く。\file{--force} で上書き）：
 \begin{Verbatim}[frame=single,fontsize=\small,xleftmargin=1em]
 uv run python 04_補助スクリプト/build_mat_shift_nb.py "<ノートのパス>" --force
+uv run python 04_補助スクリプト/build_mat_shift_mcmc_nb.py "<ノートのパス>" --material PP
 uv run python 04_補助スクリプト/build_mat_shift_nb_commented.py --force
 uv run python 04_補助スクリプト/build_mat_nb_manual.py
 \end{Verbatim}
-共通の部品 \file{mat_common.py} を直したときは、4 つのノート（①〜④）と解説付きの版、この説明書を作り直します。
+共通の部品 \file{mat_common.py} を直したときは、5 つのノート（①〜④と②の MCMC 版）と解説付きの版、この説明書を作り直します。MCMC 版の生成スクリプトは、\file{--force} がなく、既にあるファイルを上書きしません。
 
 % =====================================================================
 \section{困ったとき}
 よくある症状と、その原因・対処を表 \ref{tab:faq} にまとめました。止まったときは、ノートに出たメッセージの最後の行を見て、表の左の列と比べてください。
 
-\begin{table}[H]
-\caption{よくある症状と対処}\label{tab:faq}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+{\small   % 行が増えて 1 ページに収まらなくなったので、ページをまたげる longtable にした（2026-12-11）
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\caption{よくある症状と対処}\label{tab:faq}\\
 \toprule
 症状 & 原因と対処 \\
 \midrule
+\endfirsthead
+\toprule
+症状 & 原因と対処 \\
+\midrule
+\endhead
 ダイアログが出ない & VS Code の後ろに隠れている。タスクバーで探す \\
 \file{選ばれなかったので止めました} & ダイアログでキャンセルした。そのセルから実行し直す \\
 \file{IPAexGothic が見つかりません} & 日本語フォントを入れて、カーネルを再起動する \\
@@ -602,11 +673,14 @@ uv run python 04_補助スクリプト/build_mat_nb_manual.py
 \file{KeyError}（材料の記号） & \file{MATERIALS} に表 \ref{tab:mats} にない記号を書いた \\
 \file{同じ学習結果フォルダが選ばれました} & 材料ごとに別のフォルダを選ぶ \\
 ③で学習済みモデルが見つからない・材料が違う & 先に①を同じ \file{INPUT_MODE} で実行したか、①と同じ学習結果フォルダを選んだか、③の \file{SHIFT_COLS}・\file{STRUCTS}・\file{SHIFT_FORMS} のモデルを①で学習したかを確かめる \\
-時間がかかりすぎる & \file{MATERIALS} を 1 つにする、\file{PROFILE_RESTARTS = 0} にする（③は \file{THICK_PROFILE = False}、または \file{SHIFT_FORMS}・\file{STRUCTS} を 1 つに） \\
+時間がかかりすぎる & \file{MATERIALS} を 1 つにする、\file{PROFILE_RESTARTS = 0} にする（③は \file{THICK_PROFILE = False}、または \file{SHIFT_FORMS}・\file{STRUCTS} を 1 つに。②の MCMC 版は \file{MCMC_SAMPLES} を減らす。ただし収束の判定が ★ になりやすい） \\
+\file{MCMC 版の結果は、名前に「MCMC」を含む学習結果フォルダ…選び直してください} & ②の MCMC 版で、名前に「MCMC」がない学習結果フォルダを選んだ（または \file{FILES} に書いた）。②の結果の上書きを防ぐための確認。名前に MCMC を含む別のフォルダを選ぶ（6.5 節） \\
+MCMC の収束の判定が ★ & R-hat・ESS・採択率のどれかが基準に届かない。\file{MCMC_トレース.png} で、チェーンが別々の所に止まっていないかを見る。\file{MCMC_SAMPLES}・\file{MCMC_MAX_SAMPLES} を増やして、そのセルから実行し直す \\
+係数の事後分布が事前分布の端に届く ★ & 事後分布が \file{SHIFT_PRIOR} の範囲の端に届いている。範囲を広げてやり直すか、結果としてそのまま扱う（6.5 節） \\
 判定に ★ がたくさん出る & エラーではない。判定の文の基準を読み、結果の説明書（1 章）で意味を確かめる \\
 \bottomrule
-\end{tabularx}
-\end{table}
+\end{longtable}
+}
 
 % =====================================================================
 \section{用語集}
@@ -619,6 +693,10 @@ uv run python 04_補助スクリプト/build_mat_nb_manual.py
 \term{対数周辺尤度（LML）}モデルがデータにどれだけ合うかを表す数（大きいほど合う）。複雑すぎるモデルには自動で罰がかかる。
 \term{$\Delta$LML}シフトの係数を最良にしたときと、係数 0（シフトなし）のときの LML の差。係数が 2 つの B は 3.0 以上、係数が 1 つの A は 1.92 以上なら、シフトがデータで支持されたと判断する（尤度比検定の 5\% の基準。効果がないのに偶然この値を超えるのは、100 回に約 5 回。A の基準は、2026 年 11 月 3 日に 3.0 から 1.92 に変えた）。
 \term{プロファイル尤度}係数を格子の上で動かし、各点でほかのパラメータを最適にしたときの LML。最大の点を係数の推定値にし、最大から 1.92 以内の範囲を、おおよその 95\% 区間にする。各点の最適化は、ずれをノイズで片付ける「悪い答え」に止まることがあるので、最良の点の答えから全点を計算し直して確かめる（見直し）。
+\term{MCMC（マルコフ連鎖モンテカルロ）・適応型 RWM}値を少しずつ動かしながら、パラメータの組を何万回も選び、「データによく合う組ほど、よく選ばれる」ようにして、パラメータの分布（事後分布）を集める方法。RWM（ランダムウォーク・メトロポリス）は、今の組の近くにランダムな候補を作り、候補のほうがよく合えば乗り換え、合わなくても確率的に乗り換える方式（広く探すため）で、「適応型」は、候補の動かし方（大きさと形）を、調整期間の足跡から自動で合わせる。
+\term{事後分布・事前分布}事後分布は、データを見た後の、パラメータの確からしさの分布。データの合い具合（LML）と事前分布の積で決まる。事前分布は、データを見る前に決める範囲（このノートでは、カーネルは探索範囲の中で対数一様、シフトの係数は \file{SHIFT_PRIOR} の範囲で一様）。
+\term{R-hat・ESS}MCMC が収束したかの目安。R-hat は、独立に回した列（チェーン）どうしの食い違いで、1 に近い（1.01 以下）ほどよい。ESS（有効サンプル数）は、集めたサンプルが、独立なサンプル何個分の情報を持つかで、大きい（400 以上）ほどよい。
+\term{混合分布}事後サンプルごとの予測を混ぜた分布。平均は予測の平均、ばらつきは、各予測のばらつきと、予測どうしのずれの両方を含む。ハイパーパラメータと係数の決めきれなさが、予測の幅に入る。
 \term{外挿}学習データの範囲の外への予測。ここでは、検証データ（射出速度の両端）の予測。
 \term{5data・3data}学習データと検証データの呼び名（もとは 1 条件あたりのショット数）。
 \term{RMSE・95\% 予測区間}RMSE は予測の誤差の大きさ（$\ln\eta$ で計算。0.1 で粘度の約 10\%）。95\% 予測区間は「この範囲に 95\% の確率で入る」という予測の幅で、実測が入る割合（被覆率）で確かめる。

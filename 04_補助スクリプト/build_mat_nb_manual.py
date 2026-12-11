@@ -10,7 +10,11 @@ report_mat_nb_manual_template.tex の @@項目@@ に、mat_common の設定（�
 2026-11-02：シフトファクターの型を材料ごとに分けなくなった（ユーザー決定）ので、材料の表は基準温度と WLF 型の Tg だけにし、モデルのフォルダの表は型の付いた記号と C にした。
 2026-11-03：LuaLaTeX の作業フォルダを、実行ごとに _tmp/report_mat_nb_manual/<日時>/ に新しく作る形にした（_tmp/ のファイルは消さず、上書きもしない決まりのため）。
 説明書の tex と PDF は上書きするので、作り直す前に、前の版を _to_delete/ へ移しておく。
+2026-12-11（ユーザー依頼）：②の MCMC 版（build_mat_shift_mcmc_nb.py。02_MCMC(適応型RWM)/）を足した（6.5 節、表 tab:mcmcdiff・tab:mcmcset、ノートの関係の図、FAQ、用語集）。
+あわせて、2026-11-16 のユーザーのフォルダの整理（①③④は 01_材料別_温度シフトファクター検討用コード/、②は 02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）/）に、ノートの場所を合わせた
+（それまでの場所のままでは、下の NB の assert で止まった）。温度ホールドアウト検証のノート（03_材料別_温度ホールドアウト検証用コード/）は、この説明書には、まだ載せていない。
 """
+import glob
 import os
 import re
 import shutil
@@ -24,13 +28,17 @@ os.environ["NB_REPO"] = rc.W                         # mat_common が 05 フォ�
 import mat_common as mc
 
 NB_ROOT = os.path.join(rc.W, "01_機械学習コードフォルダ", "材料別_温度シフトファクター検討")
-DIR_TRAIN, DIR_STUDY = "材料別_温度シフト機械学習コード", "材料別_温度シフトファクター検討用コード"
+DIR_TRAIN = "02_材料別_温度シフト機械学習コード/01_勾配法（L-BFGS-B）"       # ②（2026-11-16 のユーザーのフォルダの整理で、この場所になった）
+DIR_TRAIN_MCMC = "02_材料別_温度シフト機械学習コード/02_MCMC(適応型RWM)"     # ②の MCMC 版（2026-11-18）
+DIR_STUDY = "01_材料別_温度シフトファクター検討用コード"                      # ①③④（同上）
 NB = {"TRAIN": (DIR_TRAIN, "材料別_温度シフトGPR_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb"),
+      "TRAIN_MCMC": (DIR_TRAIN_MCMC, "材料別_温度シフトGPR_MCMC_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb"),     # build_mat_shift_mcmc_nb.py
       "STUDY": (DIR_STUDY, "材料別_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb"),
       "THICK": (DIR_STUDY, "材料別_厚みごとの比較_温度シフトファクターの検討_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb"),   # 名前は 2026-11-05 にユーザーが変えたもの
       "TFF": (DIR_STUDY, "材料別_Tffの入力の有無の比較_ARD対応Matern52＋線形＋ホワイトノイズ.ipynb")}   # ④（2026-11-06。build_mat_tff_input_nb.py）
 TFF_DIR = "Tffの入力の有無の比較"       # ④の結果のフォルダ（<版>/全厚み総合/ の下。build_mat_tff_input_nb.py の OUT_NAME と同じ）
 TIME_TFF = "約 3 分"                    # ④の時間の目安（2026-11-06 の確かめの実行で計測。3 材料・全ショット版）
+TIME_MCMC = "約 32 分"                  # ②の MCMC 版の時間の目安（2026-12-01 の本番の実行で計測。3 材料の全厚み・全ショット版。16:11〜16:43）
 STEM = "説明書_材料別温度シフトGPRのノート"
 COL_INFO = {      # 学習ファイルの列（mat_common.COLS の記号）→ (説明, 単位)
     "file": ("1 ショットの計測ファイルの名前（形式は 4.4 節）", "―"),
@@ -54,8 +62,8 @@ def esc(s):
 for key, (folder, name) in NB.items():                 # ノートの場所が変わったら、ここで気づく
     assert os.path.isfile(os.path.join(NB_ROOT, folder, name)), f"ノートが見つからない：{folder}/{name}"
     V[f"NB_{key}"] = name
-V["DIR_TRAIN"], V["DIR_STUDY"] = DIR_TRAIN, DIR_STUDY
-V["TFF_DIR"], V["TIME_TFF"] = TFF_DIR, TIME_TFF
+V["DIR_TRAIN"], V["DIR_TRAIN_MCMC"], V["DIR_STUDY"] = DIR_TRAIN, DIR_TRAIN_MCMC, DIR_STUDY
+V["TFF_DIR"], V["TIME_TFF"], V["TIME_MCMC"] = TFF_DIR, TIME_TFF, TIME_MCMC
 
 # ---- 学習ファイルの列（mat_common.COLS・REQUIRED から）
 assert set(mc.COLS.values()) == set(COL_INFO), f"mat_common.COLS の列と、この説明の列が違う：{set(mc.COLS.values()) ^ set(COL_INFO)}"
@@ -82,6 +90,20 @@ for k in ["B_Tset_Arr", "B_Tset_WLF", "B_Tff_Arr", "B_Tff_WLF", "C"]:
     V[f"DIR_{k.upper()}"] = mc.MODEL_DIRS[k]
 
 # ---- 05 フォルダの今のデータ（問題データ一覧の「除外」を除いた後）
+def pick_csv(mat, grp):
+    """材料フォルダの中の CSV（温度適切版を除く）。PP のように 2 つあるとき（元のファイルと、ユーザーが P3_3 を直した「1117修正_」付き。2026-11-17）は、修正後を使う。
+    この表の項目（行数・条件数・ショット・設定温度・厚み・射出速度）は、どちらを読んでも同じ（直したのは厚み 0.5 mm の P3_3 だけ）"""
+    fs = [f for f in sorted(glob.glob(os.path.join(mc.DATA_ROOT, mc.MAT_FOLDERS[mat], mc.DATA_SUB, mc.GROUP_DIRS[grp], "*.csv")))
+          if "温度適切" not in os.path.basename(os.path.dirname(f))]
+    if len(fs) > 1:
+        fs = [f for f in fs if os.path.basename(f).startswith("1117修正_")]
+    assert len(fs) == 1, f"{mat}・{grp}：使う CSV が 1 つに決まらない：{fs}"
+    return fs[0]
+
+
+for _mat in mc.MAT_NAMES:
+    for _grp in ("5data", "3data"):
+        mc.SOURCES.setdefault(_mat, {})[_grp] = pick_csv(_mat, _grp)
 mc.load_all(list(mc.MAT_NAMES))
 rows = []
 for (mat, grp), f in mc.FILE_INFO.items():
@@ -100,7 +122,7 @@ with open(os.path.join(NB_ROOT, f"{STEM}.tex"), "w", encoding="utf-8", newline="
     f.write(tex)
 out = os.path.join(rc.W, "_tmp", "report_mat_nb_manual", time.strftime("%Y%m%d_%H%M%S"))   # 実行ごとに新しいフォルダ（前の補助ファイルを消さず、上書きもしない。2026-11-03）
 os.makedirs(out, exist_ok=True)
-for i in range(2):
+for i in range(3):                                     # 2 回では、目次・参照のページ番号が最後までずれることがあるので、3 回（2026-12-11）
     r = subprocess.run([rc.LUALATEX, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={out}", f"{STEM}.tex"], cwd=NB_ROOT, capture_output=True)
     if r.returncode != 0:
         print(r.stdout.decode("utf-8", "replace")[-3000:])
